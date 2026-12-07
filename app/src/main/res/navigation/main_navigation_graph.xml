@@ -22,8 +22,7 @@
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.practicum.playlistmaker.features.settings.ui.activity.SettingsFragment"
-        android:label="SettingsFragment"
-        tools:layout="@layout/fragment_settings"/>
+        android:label="SettingsFragment"/>
     <fragment
         android:id="@+id/searchFragment"
         android:name="com.practicum.playlistmaker.features.search.ui.activtiy.SearchFragment"

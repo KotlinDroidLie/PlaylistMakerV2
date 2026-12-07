@@ -5,17 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.GridLayoutManager
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.databinding.FragmentPlaylistBinding
-import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.media.ui.activtiy.playlist_detail.PlaylistDetailFragment
-import com.practicum.playlistmaker.features.media.ui.viewModel.playlists.PlaylistViewModel
-import com.practicum.playlistmaker.features.media.ui.viewModel.playlists.PlaylistsState
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlaylistFragment(): Fragment() {
     override fun onCreateView(
