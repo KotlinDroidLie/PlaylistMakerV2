@@ -9,5 +9,5 @@ sealed interface SearchState {
     data class SearchResult(val tracks: List<TrackModel>): SearchState
     data class Error(@field:StringRes val errorMessage: Int): SearchState
     data class Empty(@field:StringRes val emptyMessage: Int): SearchState
-    object HistoryResult: SearchState
+    data class HistoryResult(val tracks: List<TrackModel>): SearchState
 }

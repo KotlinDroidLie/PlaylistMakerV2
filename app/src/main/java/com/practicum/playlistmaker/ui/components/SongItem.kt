@@ -2,7 +2,6 @@ package com.practicum.playlistmaker.ui.components
 
 import android.icu.text.SimpleDateFormat
 import android.os.SystemClock
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,11 +51,13 @@ fun SongItem(
     trackModel: TrackModel
 ){
     val onTrackClick = LocalOnTrackClick.current
+    val formattedDuration = remember(trackModel.trackDuration) {
+        dateFormat.format(trackModel.trackDuration)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(LocalAppDimens.current.heightSongItem)
-            .background(MaterialTheme.colorScheme.background)
             .clip(SongItemBackgroundShape)
             .clickDebounce(onItemClick = {onTrackClick(trackModel)}),
         verticalAlignment = Alignment.CenterVertically
@@ -104,7 +105,7 @@ fun SongItem(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = dateFormat.format(trackModel.trackDuration),
+                    text = formattedDuration,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = LocalAppTypography.current.regular11
                 )
@@ -119,13 +120,13 @@ fun SongItem(
     }
 }
 
+@Composable
 fun Modifier.clickDebounce(
     debounceLong: Long = 1000L,
     onItemClick:() -> Unit
-): Modifier = composed{
+): Modifier{
     var lastClickTime by remember { mutableLongStateOf(0L) }
-
-    this.clickable {
+    return this.clickable {
         val currentTime = SystemClock.elapsedRealtime()
         if (currentTime - lastClickTime >= debounceLong) {
             lastClickTime = currentTime
