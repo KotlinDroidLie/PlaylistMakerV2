@@ -22,30 +22,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
-import com.bumptech.glide.integration.compose.GlideImage
-import com.bumptech.glide.integration.compose.placeholder
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import java.util.Locale
 
-val LocalOnTrackClick = staticCompositionLocalOf<(TrackModel) -> Unit>{ { } }
-
 private val ImageShapeSongItem = RoundedCornerShape(4.dp)
-
+val LocalOnTrackClick = staticCompositionLocalOf<(TrackModel) -> Unit>{ { } }
 private val SongItemBackgroundShape = RoundedCornerShape(8.dp)
-
 private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
 
-@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun SongItem(
     trackModel: TrackModel
@@ -62,17 +53,13 @@ fun SongItem(
             .clickDebounce(onItemClick = {onTrackClick(trackModel)}),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GlideImage(
+        AppCoverImage(
             modifier = Modifier
                 .size(LocalAppDimens.current.posterSongSize)
                 .clip(ImageShapeSongItem),
             model = trackModel.trackImage,
-            contentScale = ContentScale.Crop,
-            contentDescription = null,
-            loading = placeholder( R.drawable.ic_placeholder_45),
-            failure = placeholder( R.drawable.ic_placeholder_45)
+            placeholderRes = R.drawable.ic_placeholder_45
         )
-
         Column(
             modifier = Modifier
                 .weight(1f)

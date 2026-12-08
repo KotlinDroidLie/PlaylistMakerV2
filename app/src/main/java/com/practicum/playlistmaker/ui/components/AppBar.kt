@@ -1,27 +1,46 @@
 package com.practicum.playlistmaker.ui.components
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.practicum.playlistmaker.R
+import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppBar(
-    stringRes: Int
+    stringRes: Int? = null,
+    navigationIcon: @Composable () -> Unit = {}
 ){
     TopAppBar(
         title = {
-            Text(
-                text = stringResource(stringRes),
-                color = MaterialTheme.colorScheme.onBackground,
-                style = LocalAppTypography.current.medium22
-            )
+            stringRes?.let {
+                Text(
+                    text = stringResource(stringRes),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = LocalAppTypography.current.medium22
+                )
+            }
         },
+        navigationIcon = navigationIcon,
         windowInsets = WindowInsets(0, 0, 0, 0)
+    )
+}
+
+@Composable
+fun AppBarNavigationIcon(){
+    Icon(
+        modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingStandard),
+        painter = painterResource(R.drawable.ic_arrow_back_16),
+        contentDescription = null
     )
 }

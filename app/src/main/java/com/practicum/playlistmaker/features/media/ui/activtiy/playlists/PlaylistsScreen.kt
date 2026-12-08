@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -21,20 +24,29 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.playlists.PlaylistViewModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.playlists.PlaylistsState
-import com.practicum.playlistmaker.ui.components.LocalOnPlaylistClick
+import com.practicum.playlistmaker.ui.components.AppCoverImage
 import com.practicum.playlistmaker.ui.components.MediaIsEmptyMessage
-import com.practicum.playlistmaker.ui.components.PlaylistItemGrid
+import com.practicum.playlistmaker.ui.components.clickDebounce
 import com.practicum.playlistmaker.ui.theme.AppTheme
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import com.practicum.playlistmaker.ui.theme.ThemePreviews
 import org.koin.androidx.compose.koinViewModel
 
+private val LocalOnPlaylistClick = staticCompositionLocalOf<(Int) -> Unit>{ { } }
+
+private val ImageShapePlaylistItemGrid = RoundedCornerShape(8.dp)
+
+private val PlaylistItemGridBackgroundShape = RoundedCornerShape(8.dp)
 private val LocalOnCreatePlaylistClick = staticCompositionLocalOf{ { } }
 @Composable
 fun PlaylistsScreen(
@@ -116,6 +128,44 @@ private fun PlaylistGridList(
         items(playlists){ model ->
             PlaylistItemGrid(model)
         }
+    }
+}
+
+@Composable
+private fun PlaylistItemGrid(
+    model: PlaylistModel
+){
+    val onPlaylistClick = LocalOnPlaylistClick.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .clip(PlaylistItemGridBackgroundShape)
+            .clickDebounce(onItemClick = {onPlaylistClick(model.id)})
+    ) {
+        AppCoverImage(
+            modifier = Modifier
+                .size(LocalAppDimens.current.posterPlaylistSize)
+                .clip(ImageShapePlaylistItemGrid)
+                .padding(bottom = LocalAppDimens.current.paddingSmall)
+                .align(Alignment.CenterHorizontally),
+            model = model.uri,
+            placeholderRes = R.drawable.ic_placeholder_312,
+        )
+        Text(
+            text = model.title,
+            color = MaterialTheme.colorScheme.onBackground,
+            style = LocalAppTypography.current.regular12,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = pluralStringResource(R.plurals.tracks_count, model.totalTracks, model.totalTracks),
+            color = MaterialTheme.colorScheme.onBackground,
+            style = LocalAppTypography.current.regular12,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
