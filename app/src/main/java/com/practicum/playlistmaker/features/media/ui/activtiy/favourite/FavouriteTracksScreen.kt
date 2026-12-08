@@ -1,11 +1,8 @@
 package com.practicum.playlistmaker.features.media.ui.activtiy.favourite
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -20,12 +17,13 @@ import com.practicum.playlistmaker.features.media.ui.viewModel.favourite.Favouri
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.components.LocalOnTrackClick
 import com.practicum.playlistmaker.ui.components.MediaIsEmptyMessage
-import com.practicum.playlistmaker.ui.components.SongItem
+import com.practicum.playlistmaker.ui.components.TracksList
+import com.practicum.playlistmaker.ui.components.previewTrackLong
+import com.practicum.playlistmaker.ui.components.previewTrackShort
 import com.practicum.playlistmaker.ui.theme.AppTheme
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.ThemePreviews
 import org.koin.androidx.compose.koinViewModel
-import java.util.Date
 
 @Composable
 fun FavouriteTracksScreen(
@@ -50,9 +48,9 @@ private fun FavouriteTracksScreenContent(
     ) {
         when(state){
             is FavouriteTracksState.Content -> {
-                FavoriteTracksList(
+                TracksList(
                     modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingMedium),
-                    favouriteTracks = state.favouriteTracks
+                    models = state.favouriteTracks
                 )
             }
             FavouriteTracksState.Empty -> {
@@ -61,23 +59,6 @@ private fun FavouriteTracksScreenContent(
                     textRes = R.string.media_is_empty
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun FavoriteTracksList(
-    modifier: Modifier = Modifier,
-    favouriteTracks: List<TrackModel>,
-) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(top = LocalAppDimens.current.paddingStandard)
-    ) {
-        items(favouriteTracks){ track ->
-            SongItem(
-             trackModel = track
-            )
         }
     }
 }
@@ -102,31 +83,3 @@ private fun PreviewFavouriteTracksScreenContent(){
         ))
     }
 }
-
-private val previewTrackShort = TrackModel(
-    trackId = 1,
-    trackName = "Группа крови",
-    artistName = "Кино",
-    albumName = "Группа крови",
-    releaseDate = Date(),
-    genre = "Rock",
-    country = "USSR",
-    trackDuration = 60000,
-    trackImage = "",
-    audioPreviewUrl = "",
-    isFavourite = true
-)
-
-private val previewTrackLong = TrackModel(
-    trackId = 2,
-    trackName = "Bohemian Rhapsody (Remastered 2011 / Deluxe Edition)",
-    artistName = "Queen & Very Long Musical Band Name For Ellipsis Check",
-    albumName = "A Night at the Opera",
-    releaseDate = Date(),
-    genre = "Rock",
-    country = "UK",
-    trackDuration = 10000,
-    trackImage = "",
-    audioPreviewUrl = "",
-    isFavourite = true
-)

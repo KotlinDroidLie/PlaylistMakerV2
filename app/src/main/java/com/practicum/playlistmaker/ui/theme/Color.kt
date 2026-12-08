@@ -54,7 +54,7 @@ val DarkColorScheme = darkColorScheme(
     onSurface = YpWhite,
     surfaceVariant = YpWhite,
     onSurfaceVariant = YpWhite,
-    outline = YpWhite
+    outline = YpBlack
 )
 
 

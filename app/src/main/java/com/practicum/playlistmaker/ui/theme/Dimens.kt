@@ -13,7 +13,7 @@ data class AppDimens(
     val paddingStandard: Dp = 16.dp,
     val paddingVerticalRow: Dp = 18.dp,
     val paddingLarge: Dp = 24.dp,
-    val marginOfText: Dp = 42.dp,
+    val paddingXLarge: Dp = 42.dp,
 
     val radiusSearchBar: Dp = 8.dp,
     val radiusButton: Dp = 16.dp,
@@ -30,7 +30,8 @@ data class AppDimens(
     val playbackButtonSize: Dp = 100.dp,
 
     val statusSearchMarginTop: Dp = 102.dp,
-    val statusMediaMarginTop: Dp = 46.dp
+    val statusMediaMarginTop: Dp = 46.dp,
+    val paddingLoadingIndicator: Dp = 140.dp
     )
 
 val LocalAppDimens = staticCompositionLocalOf { AppDimens() }
