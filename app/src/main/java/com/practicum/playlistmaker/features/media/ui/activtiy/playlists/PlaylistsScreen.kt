@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +27,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.playlists.PlaylistViewModel
@@ -43,10 +41,6 @@ import com.practicum.playlistmaker.ui.theme.ThemePreviews
 import org.koin.androidx.compose.koinViewModel
 
 private val LocalOnPlaylistClick = staticCompositionLocalOf<(Int) -> Unit>{ { } }
-
-private val ImageShapePlaylistItemGrid = RoundedCornerShape(8.dp)
-
-private val PlaylistItemGridBackgroundShape = RoundedCornerShape(8.dp)
 private val LocalOnCreatePlaylistClick = staticCompositionLocalOf{ { } }
 @Composable
 fun PlaylistsScreen(
@@ -140,13 +134,13 @@ private fun PlaylistItemGrid(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .clip(PlaylistItemGridBackgroundShape)
+            .clip(MaterialTheme.shapes.medium)
             .clickDebounce(onItemClick = {onPlaylistClick(model.id)})
     ) {
         AppCoverImage(
             modifier = Modifier
                 .size(LocalAppDimens.current.posterPlaylistSize)
-                .clip(ImageShapePlaylistItemGrid)
+                .clip(MaterialTheme.shapes.medium)
                 .padding(bottom = LocalAppDimens.current.paddingSmall)
                 .align(Alignment.CenterHorizontally),
             model = model.uri,

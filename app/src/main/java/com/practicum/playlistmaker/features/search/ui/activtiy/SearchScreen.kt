@@ -45,9 +45,6 @@ import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import com.practicum.playlistmaker.ui.theme.ThemePreviews
 import com.practicum.playlistmaker.ui.theme.YpBlack
 import org.koin.androidx.compose.koinViewModel
-
-private val searchBarShape = RoundedCornerShape(8.dp)
-
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel = koinViewModel(),
@@ -243,7 +240,7 @@ private fun SearchTextField(
         value = query,
         onValueChange = onQueryChanged,
         singleLine = true,
-        shape = searchBarShape,
+        shape = MaterialTheme.shapes.medium,
         placeholder = { SearchTextHint() },
         leadingIcon = { SearchLeadingIcon() },
         trailingIcon = {

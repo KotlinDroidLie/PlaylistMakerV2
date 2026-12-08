@@ -28,6 +28,7 @@ data class AppDimens(
     val heightInputCreatePlaylist: Dp = 55.dp,
     val bottomSheetHeight: Dp = 256.dp,
     val playbackButtonSize: Dp = 100.dp,
+    val imagePosterSize: Dp = 312.dp,
 
     val statusSearchMarginTop: Dp = 102.dp,
     val statusMediaMarginTop: Dp = 46.dp,

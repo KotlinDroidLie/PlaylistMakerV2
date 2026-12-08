@@ -37,7 +37,7 @@ fun AppBar(
 }
 
 @Composable
-fun AppBarNavigationIcon(){
+fun NavigationIcon(){
     Icon(
         modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingStandard),
         painter = painterResource(R.drawable.ic_arrow_back_16),

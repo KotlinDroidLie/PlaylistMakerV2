@@ -24,6 +24,7 @@ fun AppTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = MaterialTypography,
+            shapes = AppShape,
             content = content
         )
     }

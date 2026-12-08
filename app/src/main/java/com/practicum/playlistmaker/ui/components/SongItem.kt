@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,10 +30,7 @@ import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import java.util.Locale
-
-private val ImageShapeSongItem = RoundedCornerShape(4.dp)
 val LocalOnTrackClick = staticCompositionLocalOf<(TrackModel) -> Unit>{ { } }
-private val SongItemBackgroundShape = RoundedCornerShape(8.dp)
 private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
 
 @Composable
@@ -49,14 +45,14 @@ fun SongItem(
         modifier = Modifier
             .fillMaxWidth()
             .height(LocalAppDimens.current.heightSongItem)
-            .clip(SongItemBackgroundShape)
+            .clip(MaterialTheme.shapes.medium)
             .clickDebounce(onItemClick = {onTrackClick(trackModel)}),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AppCoverImage(
             modifier = Modifier
                 .size(LocalAppDimens.current.posterSongSize)
-                .clip(ImageShapeSongItem),
+                .clip(MaterialTheme.shapes.small),
             model = trackModel.trackImage,
             placeholderRes = R.drawable.ic_placeholder_45
         )
