@@ -1,5 +1,6 @@
 package com.practicum.playlistmaker.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -9,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.practicum.playlistmaker.R
@@ -32,15 +34,20 @@ fun AppBar(
             }
         },
         navigationIcon = navigationIcon,
-        windowInsets = WindowInsets(0, 0, 0, 0)
+        windowInsets = WindowInsets(0, 0, 0, 0),
     )
 }
 
 @Composable
-fun NavigationIcon(){
+fun NavigationIcon(
+    onBackClick: () -> Unit
+){
     Icon(
-        modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingStandard),
+        modifier = Modifier
+            .padding(horizontal = LocalAppDimens.current.paddingStandard)
+            .clickable(onClick = onBackClick),
         painter = painterResource(R.drawable.ic_arrow_back_16),
-        contentDescription = null
+        contentDescription = null,
+        tint = Color.Unspecified
     )
 }

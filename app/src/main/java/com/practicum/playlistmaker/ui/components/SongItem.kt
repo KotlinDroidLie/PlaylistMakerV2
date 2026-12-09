@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
@@ -44,7 +43,7 @@ fun SongItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(LocalAppDimens.current.heightSongItem)
+            .height(LocalAppDimens.current.heightItem)
             .clip(MaterialTheme.shapes.medium)
             .clickDebounce(onItemClick = {onTrackClick(trackModel)}),
         verticalAlignment = Alignment.CenterVertically
