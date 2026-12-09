@@ -35,8 +35,7 @@
     <fragment
         android:id="@+id/audioPlayerFragment"
         android:name="com.practicum.playlistmaker.features.player.ui.activity.AudioPlayerFragment"
-        android:label="AudioPlayerFragment"
-        tools:layout="@layout/fragment_audio_player">
+        android:label="AudioPlayerFragment">
         <action
             android:id="@+id/action_audioPlayerFragment_to_createPlaylistFragment"
             app:destination="@id/createPlaylistFragment" />
