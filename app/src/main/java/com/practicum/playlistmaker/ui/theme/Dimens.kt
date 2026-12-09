@@ -13,7 +13,7 @@ data class AppDimens(
     val paddingStandard: Dp = 16.dp,
     val paddingVerticalRow: Dp = 18.dp,
     val paddingLarge: Dp = 24.dp,
-    val paddingXLarge: Dp = 42.dp,
+    val paddingXLarge: Dp = 48.dp,
 
     val radiusSearchBar: Dp = 8.dp,
     val radiusButton: Dp = 16.dp,

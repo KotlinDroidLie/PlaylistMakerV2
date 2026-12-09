@@ -1,6 +1,5 @@
 package com.practicum.playlistmaker.ui.components
 
-import android.icu.text.SimpleDateFormat
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,15 +29,14 @@ import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import java.util.Locale
 val LocalOnTrackClick = staticCompositionLocalOf<(TrackModel) -> Unit>{ { } }
-private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
-
 @Composable
 fun SongItem(
     trackModel: TrackModel
 ){
     val onTrackClick = LocalOnTrackClick.current
     val formattedDuration = remember(trackModel.trackDuration) {
-        dateFormat.format(trackModel.trackDuration)
+        val totalSeconds = trackModel.trackDuration / 1000
+        String.format(Locale.getDefault(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
     }
     Row(
         modifier = Modifier

@@ -51,7 +51,7 @@ fun SearchScreen(
     onTrackClick: (TrackModel) -> Unit
 ){
     val state by viewModel.state.collectAsState(initial = SearchState.Default)
-    val query by viewModel.query.collectAsState(initial = "")
+    val query = viewModel.query.collectAsState(initial = "")
     val handleTrackClick: (TrackModel) -> Unit = remember(viewModel,onTrackClick) {
         { track ->
             viewModel.saveToHistory(track)
@@ -62,7 +62,7 @@ fun SearchScreen(
         CompositionLocalProvider(LocalOnTrackClick provides handleTrackClick) {
             SearchScreenContent(
                 state = state,
-                query = query,
+                queryProvider = { query.value },
                 onFocusChange = viewModel::onFocusChanged,
                 onQueryChanged = viewModel::onQueryChanged,
                 onClearQueryClick = viewModel::clearQuery,
@@ -77,7 +77,7 @@ fun SearchScreen(
 @Composable
 private fun SearchScreenContent(
     state: SearchState,
-    query: String,
+    queryProvider: () -> String,
     onQueryChanged: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onClearQueryClick: () -> Unit,
@@ -97,7 +97,7 @@ private fun SearchScreenContent(
         ) {
             SearchTextField(
                 modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingStandard, vertical = LocalAppDimens.current.paddingSmall),
-                query = query,
+                queryProvider = queryProvider,
                 onQueryChanged = onQueryChanged,
                 onClearClick = onClearQueryClick,
                 onFocusChange = onFocusChange
@@ -197,7 +197,9 @@ private fun SearchErrorMessage(
             contentDescription = null
         )
         Text(
-            modifier = Modifier.fillMaxWidth().padding(top = LocalAppDimens.current.paddingStandard),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = LocalAppDimens.current.paddingStandard),
             text = stringResource(textRes),
             textAlign = TextAlign.Center,
             style = LocalAppTypography.current.medium19,
@@ -225,7 +227,7 @@ private fun LoadingIndicator(modifier: Modifier = Modifier){
 @Composable
 private fun SearchTextField(
     modifier: Modifier = Modifier,
-    query: String,
+    queryProvider: () -> String,
     onQueryChanged: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit,
     onClearClick: () -> Unit
@@ -237,14 +239,14 @@ private fun SearchTextField(
             .onFocusChanged { focusState ->
                 onFocusChange(focusState.isFocused)
             },
-        value = query,
+        value = queryProvider(),
         onValueChange = onQueryChanged,
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
         placeholder = { SearchTextHint() },
         leadingIcon = { SearchLeadingIcon() },
         trailingIcon = {
-            if(query.isNotEmpty()){
+            if(queryProvider().isNotEmpty()){
                 SearchClearIcon(
                     onClick = onClearClick,
                 ){
@@ -307,7 +309,7 @@ private fun PreviewSearchDefault() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.Default,
-            query = "",
+            queryProvider = {""},
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
@@ -324,7 +326,7 @@ private fun PreviewSearchLoading() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.Loading,
-            query = "Nirvana",
+            queryProvider = {"Nirvana"},
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
@@ -341,7 +343,7 @@ private fun PreviewSearchResult() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.SearchResult(listOf(previewTrackLong, previewTrackShort)),
-            query = "Nirvana",
+            queryProvider = {"Nirvana"},
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
@@ -358,7 +360,7 @@ private fun PreviewSearchHistory() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.HistoryResult(listOf(previewTrackLong, previewTrackShort)),
-            query = "",
+            queryProvider = {""},
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
@@ -375,7 +377,7 @@ private fun PreviewSearchEmpty() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.Empty(R.string.nothing_found),
-            query = "Abcdefg",
+            queryProvider = {"Abcdefg"},
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
@@ -392,7 +394,7 @@ private fun PreviewSearchError() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.Error(R.string.connection_problems),
-            query = "Nirvana",
+            queryProvider = {"Nirvana"},
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
