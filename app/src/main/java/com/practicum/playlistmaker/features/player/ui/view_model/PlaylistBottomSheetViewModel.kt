@@ -1,7 +1,5 @@
 package com.practicum.playlistmaker.features.player.ui.view_model
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.practicum.playlistmaker.features.media.domain.api.IAddTrackToPlaylistUseCase
@@ -9,6 +7,8 @@ import com.practicum.playlistmaker.features.media.domain.api.IGetPlaylistsUseCas
 import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.media.domain.model.SaveResult
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class PlaylistBottomSheetViewModel(
@@ -17,32 +17,35 @@ class PlaylistBottomSheetViewModel(
     private val addTrackToPlaylistUseCase: IAddTrackToPlaylistUseCase
 ) : ViewModel() {
 
-    private val _stateContent = MutableLiveData<BottomSheetContentState>()
-    val stateContent: LiveData<BottomSheetContentState> = _stateContent
-    private val _stateUi = MutableLiveData<BottomSheetUiState>(BottomSheetUiState.Hide)
-    val stateUi: LiveData<BottomSheetUiState> = _stateUi
+    private val _content = MutableStateFlow<BottomSheetContent>(BottomSheetContent())
+    val content: StateFlow<BottomSheetContent> = _content
+    private val _eventState = MutableStateFlow<BottomSheetEventState>(BottomSheetEventState.Default)
+    val eventState: StateFlow<BottomSheetEventState> = _eventState
 
     init {
         viewModelScope.launch {
             getPlaylistsUseCase().collect { playlistModels ->
-                renderContentState(BottomSheetContentState.Content(playlistModels))
+                renderContentState(BottomSheetContent(playlistModels))
             }
         }
     }
 
+    private fun renderContentState(content: BottomSheetContent) {
+        _content.value = content
+    }
+    fun consumeEvent(){
+        renderEventState(BottomSheetEventState.Default)
+    }
+
     fun addTrackToPlaylist(playlist: PlaylistModel) {
         if (isTrackAlreadyInPlaylist(playlist)) {
-            renderContentState(BottomSheetContentState.AlreadyExists(playlist.title))
+            renderEventState(BottomSheetEventState.AlreadyExists(playlist.title))
             return
         }
         viewModelScope.launch {
             val result = addTrackToPlaylistUseCase(playlist, track)
             onAddedResult(result)
         }
-    }
-
-    fun openBottomSheet() {
-        renderUiState(BottomSheetUiState.Show)
     }
 
     private fun isTrackAlreadyInPlaylist(playlist: PlaylistModel) =
@@ -52,20 +55,16 @@ class PlaylistBottomSheetViewModel(
     private fun onAddedResult(result: SaveResult) {
         when (result) {
             is SaveResult.Error -> {
-                renderContentState(BottomSheetContentState.Error(result.errorMessage))
+                renderEventState(BottomSheetEventState.Error(result.errorMessage))
             }
 
             is SaveResult.Success -> {
-                renderContentState(BottomSheetContentState.SuccessAdded(result.data))
+                renderEventState(BottomSheetEventState.SuccessAdded(result.data))
             }
         }
     }
 
-    private fun renderUiState(state: BottomSheetUiState) {
-        _stateUi.value = state
-    }
-
-    private fun renderContentState(state: BottomSheetContentState){
-        _stateContent.value = state
+    private fun renderEventState(state: BottomSheetEventState){
+        _eventState.value = state
     }
 }
