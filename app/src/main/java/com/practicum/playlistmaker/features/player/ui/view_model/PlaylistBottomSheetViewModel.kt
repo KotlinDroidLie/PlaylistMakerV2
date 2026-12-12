@@ -7,8 +7,10 @@ import com.practicum.playlistmaker.features.media.domain.api.IGetPlaylistsUseCas
 import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.media.domain.model.SaveResult
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class PlaylistBottomSheetViewModel(
@@ -19,8 +21,8 @@ class PlaylistBottomSheetViewModel(
 
     private val _content = MutableStateFlow<BottomSheetContent>(BottomSheetContent())
     val content: StateFlow<BottomSheetContent> = _content
-    private val _eventState = MutableStateFlow<BottomSheetEventState>(BottomSheetEventState.Default)
-    val eventState: StateFlow<BottomSheetEventState> = _eventState
+    private val _eventState = Channel<BottomSheetEventState>()
+    val eventState = _eventState.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -33,13 +35,9 @@ class PlaylistBottomSheetViewModel(
     private fun renderContentState(content: BottomSheetContent) {
         _content.value = content
     }
-    fun consumeEvent(){
-        renderEventState(BottomSheetEventState.Default)
-    }
-
     fun addTrackToPlaylist(playlist: PlaylistModel) {
         if (isTrackAlreadyInPlaylist(playlist)) {
-            renderEventState(BottomSheetEventState.AlreadyExists(playlist.title))
+            sendEventState(BottomSheetEventState.AlreadyExists(playlist.title))
             return
         }
         viewModelScope.launch {
@@ -55,16 +53,16 @@ class PlaylistBottomSheetViewModel(
     private fun onAddedResult(result: SaveResult) {
         when (result) {
             is SaveResult.Error -> {
-                renderEventState(BottomSheetEventState.Error(result.errorMessage))
+                sendEventState(BottomSheetEventState.Error(result.errorMessage))
             }
 
             is SaveResult.Success -> {
-                renderEventState(BottomSheetEventState.SuccessAdded(result.data))
+                sendEventState(BottomSheetEventState.SuccessAdded(result.data))
             }
         }
     }
 
-    private fun renderEventState(state: BottomSheetEventState){
-        _eventState.value = state
+    private fun sendEventState(event: BottomSheetEventState){
+        _eventState.trySend(event)
     }
 }

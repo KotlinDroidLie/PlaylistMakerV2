@@ -46,8 +46,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.player.services.MusicService
 import com.practicum.playlistmaker.features.player.ui.view_model.BottomSheetContent
 import com.practicum.playlistmaker.features.player.ui.view_model.BottomSheetEventState
@@ -82,7 +82,6 @@ fun AudioPlayerScreen(
 ){
     val trackState by viewModel.trackState.observeAsState()
     val playbackState  =  viewModel.playbackState.observeAsState(initial = PlayerState.Default(MusicService.DEFAULT_PROGRESS))
-    val bottomSheetEventState by bottomSheetViewModel.eventState.collectAsStateWithLifecycle()
     val bottomSheetContent by bottomSheetViewModel.content.collectAsStateWithLifecycle()
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
@@ -118,15 +117,18 @@ fun AudioPlayerScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
-    LaunchedEffect(bottomSheetEventState) {
-        handleBottomSheetEvent(
-            event = bottomSheetEventState,
-            resource = resources,
-            snackbarHostState = snackbarHostState,
-            sheetState = sheetState,
-            onConsumeEvent = bottomSheetViewModel::consumeEvent,
-            onHideBottomSheet = onHideBottomSheet
-        )
+    LaunchedEffect(bottomSheetViewModel.eventState, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){
+            bottomSheetViewModel.eventState.collect { event ->
+                handleBottomSheetEvent(
+                    event = event,
+                    resource = resources,
+                    snackbarHostState = snackbarHostState,
+                    sheetState = sheetState,
+                    onHideBottomSheet = onHideBottomSheet
+                )
+            }
+        }
     }
     AppTheme {
         CompositionLocalProvider(LocalOnPlaylistClick provides bottomSheetViewModel::addTrackToPlaylist){
@@ -402,14 +404,12 @@ private suspend fun handleBottomSheetEvent(
     snackbarHostState: SnackbarHostState,
     sheetState: SheetState,
     onHideBottomSheet: () -> Unit,
-    onConsumeEvent: () -> Unit,
 ){
 
     val message =  when(event){
         is BottomSheetEventState.AlreadyExists ->{
             resource.getString(R.string.track_is_already_in_playlist, event.title)
         }
-        BottomSheetEventState.Default -> return
         is BottomSheetEventState.Error ->{
             resource.getString(event.resMessage)
         }
@@ -420,7 +420,6 @@ private suspend fun handleBottomSheetEvent(
         }
     }
     snackbarHostState.showSnackbar(message = message)
-    onConsumeEvent()
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

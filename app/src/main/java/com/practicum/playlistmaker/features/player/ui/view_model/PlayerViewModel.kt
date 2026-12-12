@@ -17,7 +17,7 @@ class PlayerViewModel(
     private val favouriteInteractor: IFavouriteInteractor
 ) : ViewModel() {
     private var trackUiModel = prepareFormattedTrack(model, formatTrackUseCase)
-    private val _trackState = MutableLiveData<PlayerUiModel>(trackUiModel)
+    private val _trackState = MutableLiveData<PlayerUiModel>()
     val trackState: LiveData<PlayerUiModel> = _trackState
     val playbackState: LiveData<PlayerState> = musicServiceController.playbackState.asLiveData()
     init {
@@ -28,11 +28,9 @@ class PlayerViewModel(
     private fun observeFavouriteChanges(){
         viewModelScope.launch {
             favouriteInteractor.getTracks().collect { favouriteTracks ->
-                val isFavourite = _trackState.value?.id in favouriteTracks.map { it.trackId }
-                val updatedTrack = _trackState.value?.copy(isFavourite = isFavourite)
-                updatedTrack?.let {
-                    renderUiModelState(it)
-                }
+                val isFavourite = trackUiModel.id in favouriteTracks.map { it.trackId }
+                val updatedTrack = trackUiModel.copy(isFavourite = isFavourite)
+                renderUiModelState(updatedTrack)
             }
         }
     }
