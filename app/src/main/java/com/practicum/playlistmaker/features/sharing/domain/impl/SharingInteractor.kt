@@ -6,6 +6,7 @@ import com.practicum.playlistmaker.features.player.domain.api.IFormatTrackUseCas
 import com.practicum.playlistmaker.features.sharing.domain.model.EmailData
 import com.practicum.playlistmaker.features.sharing.domain.api.IExternalNavigator
 import com.practicum.playlistmaker.features.sharing.domain.api.ISharingInteractor
+import com.practicum.playlistmaker.features.sharing.domain.api.SharePlaylistResult
 import com.practicum.playlistmaker.features.sharing.domain.model.PlaylistShareModel
 
 class SharingInteractor(
@@ -25,10 +26,19 @@ class SharingInteractor(
         externalNavigator.openEmail(getSupportEmailData())
     }
 
-    override fun sharePlaylist(playlist: PlaylistShareModel) {
-        val message = getMessageSharePlaylist(playlist)
+    override fun sharePlaylist(message: String){
         externalNavigator.sharePlaylist(message)
     }
+
+    override fun buildSharePlaylistResult(playlist: PlaylistShareModel): SharePlaylistResult {
+        return if(playlist.tracks.isEmpty()){
+            SharePlaylistResult.Empty(context.getString(R.string.playlist_detail_empty_notification))
+        } else{
+            val message = getMessageSharePlaylist(playlist)
+            SharePlaylistResult.Success(message)
+        }
+    }
+
     private fun getMessageSharePlaylist(playlist: PlaylistShareModel): String{
         val sb = StringBuilder()
         sb.appendLine(playlist.title)

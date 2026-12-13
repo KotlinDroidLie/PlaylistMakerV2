@@ -1,7 +1,8 @@
 package com.practicum.playlistmaker.ui.components
 
+import android.R.attr.onClick
 import android.os.SystemClock
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,11 +30,13 @@ import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import java.util.Locale
 val LocalOnTrackClick = staticCompositionLocalOf<(TrackModel) -> Unit>{ { } }
+val LocalOnTrackLongClick = staticCompositionLocalOf<(TrackModel) -> Unit?> { { null } }
 @Composable
 fun SongItem(
     trackModel: TrackModel
 ){
     val onTrackClick = LocalOnTrackClick.current
+    val onTrackLongClick = LocalOnTrackLongClick.current
     val formattedDuration = remember(trackModel.trackDuration) {
         val totalSeconds = trackModel.trackDuration / 1000
         String.format(Locale.getDefault(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
@@ -43,7 +46,10 @@ fun SongItem(
             .fillMaxWidth()
             .height(LocalAppDimens.current.heightItem)
             .clip(MaterialTheme.shapes.medium)
-            .clickDebounce(onItemClick = {onTrackClick(trackModel)}),
+            .clickDebounce(
+                onItemClick = {onTrackClick(trackModel)},
+                onLongClick = {onTrackLongClick(trackModel)}
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AppCoverImage(
@@ -103,14 +109,18 @@ fun SongItem(
 @Composable
 fun Modifier.clickDebounce(
     debounceLong: Long = 1000L,
-    onItemClick:() -> Unit
+    onItemClick:() -> Unit,
+    onLongClick: (() -> Unit)? = null
 ): Modifier{
     var lastClickTime by remember { mutableLongStateOf(0L) }
-    return this.clickable {
-        val currentTime = SystemClock.elapsedRealtime()
-        if (currentTime - lastClickTime >= debounceLong) {
-            lastClickTime = currentTime
-            onItemClick()
+    return this.combinedClickable(
+        onLongClick = onLongClick,
+        onClick = {
+            val currentTime = SystemClock.elapsedRealtime()
+            if (currentTime - lastClickTime >= debounceLong) {
+                lastClickTime = currentTime
+                onItemClick()
+            }
         }
-    }
+    )
 }

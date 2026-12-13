@@ -10,7 +10,7 @@ import com.practicum.playlistmaker.features.media.data.db.entity.toModel
 import com.practicum.playlistmaker.features.media.data.db.entity.toTracksInPlaylistsEntity
 import com.practicum.playlistmaker.features.media.data.dto.ResponseStorage
 import com.practicum.playlistmaker.features.media.domain.api.IPlaylistRepo
-import com.practicum.playlistmaker.features.media.domain.model.DeleteResult
+import com.practicum.playlistmaker.features.media.domain.model.DeletePlaylistResult
 import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 import com.practicum.playlistmaker.features.media.domain.model.SaveResult
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
@@ -23,15 +23,15 @@ class PlaylistRepo(
     private val tracksInPlaylistsDao: TracksInPlaylistsDao,
     private val storageClient: IFileStorageClient
 ) : IPlaylistRepo {
-    override suspend fun deletePosterImage(path: String): DeleteResult {
+    override suspend fun deletePosterImage(path: String): DeletePlaylistResult {
         return when(val response = storageClient.deleteFile(path)){
             is ResponseStorage.Error -> {
-                DeleteResult.Error(
+                DeletePlaylistResult.Error(
                     R.string.placeholder_text_error_delete_storage
                 )
             }
             is ResponseStorage.Success -> {
-                DeleteResult.Success
+                DeletePlaylistResult.Success
             }
         }
     }
@@ -113,7 +113,7 @@ class PlaylistRepo(
         removeUnusedTrack(trackId, allPlaylists)
     }
 
-    override suspend fun deletePlaylist(playlistId: Int): DeleteResult {
+    override suspend fun deletePlaylist(playlistId: Int): DeletePlaylistResult {
         return try {
             val playlist = playlistDao.getPlaylistById(playlistId)
             playlistDao.deletePlaylistById(playlistId)
@@ -121,9 +121,9 @@ class PlaylistRepo(
             playlist.idsTracks.forEach{ trackId ->
                 removeUnusedTrack(trackId, allPlaylists)
             }
-            DeleteResult.Success
+            DeletePlaylistResult.Success
         } catch (e: Exception){
-            DeleteResult.Error(
+            DeletePlaylistResult.Error(
                 R.string.placeholder_text_error_delete_playlist_database
             )
         }

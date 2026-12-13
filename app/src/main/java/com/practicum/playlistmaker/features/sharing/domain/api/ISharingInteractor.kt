@@ -6,5 +6,6 @@ interface ISharingInteractor {
     fun shareApp()
     fun openTerms()
     fun openSupport()
-    fun sharePlaylist(playlist: PlaylistShareModel)
+    fun sharePlaylist(message: String)
+    fun buildSharePlaylistResult(playlist: PlaylistShareModel): SharePlaylistResult
 }

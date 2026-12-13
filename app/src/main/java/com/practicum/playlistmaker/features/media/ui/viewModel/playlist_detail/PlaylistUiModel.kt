@@ -7,4 +7,17 @@ data class PlaylistUiModel(
     val uri: String?,
     val totalTracks: Int,
     val totalDuration: Int
-)
+){
+    companion object Factory{
+        fun default(): PlaylistUiModel{
+            return PlaylistUiModel(
+                id = -1,
+                title ="",
+                description = null,
+                uri = null,
+                totalTracks = 0,
+                totalDuration = 0
+            )
+        }
+    }
+}

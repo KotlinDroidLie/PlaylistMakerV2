@@ -140,9 +140,9 @@ private fun PlaylistItemGrid(
         AppCoverImage(
             modifier = Modifier
                 .size(LocalAppDimens.current.posterPlaylistSize)
-                .clip(MaterialTheme.shapes.medium)
                 .padding(bottom = LocalAppDimens.current.paddingSmall)
-                .align(Alignment.CenterHorizontally),
+                .align(Alignment.CenterHorizontally)
+                .clip(MaterialTheme.shapes.medium),
             model = model.uri,
             placeholderRes = R.drawable.ic_placeholder_312,
         )
