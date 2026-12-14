@@ -4,41 +4,48 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.tabs.TabLayoutMediator
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.databinding.FragmentMediaBinding
+import com.practicum.playlistmaker.features.media.ui.activtiy.playlist_detail.PlaylistDetailFragment
+import com.practicum.playlistmaker.features.player.ui.activity.AudioPlayerFragment
+import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 
 class MediaFragment : Fragment() {
-    private lateinit var tabLayoutMediator: TabLayoutMediator
-    private var _binding: FragmentMediaBinding? = null
-    private val binding get() = _binding!!
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        _binding = FragmentMediaBinding.inflate(inflater, container, false)
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        binding.vp2Media.adapter = MediaViewPagerAdapter(childFragmentManager, lifecycle)
-        tabLayoutMediator = TabLayoutMediator(binding.tabLayoutMedia, binding.vp2Media) { tab, position ->
-                when (position) {
-                    0 -> tab.text = getString(R.string.favourite_tracks)
-                    1 -> tab.text = getString(R.string.playlists)
-                }
+    ): View {
+        val onTrackClick = { trackModel: TrackModel ->
+            findNavController().navigate(
+                R.id.action_mediaFragment_to_audioPlayerFragment,
+                AudioPlayerFragment.Companion.createARgs(trackModel)
+            )
+        }
+        val onPlaylistClick = { playlistId: Int ->
+            findNavController().navigate(
+                R.id.action_mediaFragment_to_playlistDetailFragment,
+                PlaylistDetailFragment.Companion.createARgs(playlistId)
+            )
+        }
+        val onCreatePlaylistClick = {
+            findNavController().navigate(
+                R.id.action_mediaFragment_to_createPlaylistFragment,
+            )
+        }
+        return ComposeView(requireContext()).apply {
+            setContent {
+                MediaScreen(
+                    onTrackClick = onTrackClick,
+                    onPlaylistClick = onPlaylistClick,
+                    onCreatePlaylistClick = onCreatePlaylistClick
+                )
             }
-        tabLayoutMediator.attach()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        tabLayoutMediator.detach()
-        _binding = null
+        }
     }
 }
