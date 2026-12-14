@@ -7,9 +7,7 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.tabs.TabLayoutMediator
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.databinding.FragmentMediaBinding
 import com.practicum.playlistmaker.features.media.ui.activtiy.playlist_detail.PlaylistDetailFragment
 import com.practicum.playlistmaker.features.player.ui.activity.AudioPlayerFragment
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel

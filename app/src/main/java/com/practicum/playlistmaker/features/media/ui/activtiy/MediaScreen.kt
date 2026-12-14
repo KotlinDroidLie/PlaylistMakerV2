@@ -23,7 +23,6 @@ import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.components.AppBar
 import com.practicum.playlistmaker.ui.theme.AppTheme
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
