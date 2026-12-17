@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.features.search.ui.view_model.SearchState
@@ -50,8 +51,8 @@ fun SearchScreen(
     viewModel: SearchViewModel = koinViewModel(),
     onTrackClick: (TrackModel) -> Unit
 ){
-    val state by viewModel.state.collectAsState(initial = SearchState.Default)
-    val query = viewModel.query.collectAsState(initial = "")
+    val state by viewModel.state.collectAsStateWithLifecycle(initialValue = SearchState.Default)
+    val query = viewModel.query.collectAsStateWithLifecycle(initialValue = "")
     val handleTrackClick: (TrackModel) -> Unit = remember(viewModel,onTrackClick) {
         { track ->
             viewModel.saveToHistory(track)
