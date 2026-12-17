@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.main.BottomNavigationOwner
-import com.practicum.playlistmaker.features.media.ui.activtiy.edit_playlist.EditPlaylistFragment
+import com.practicum.playlistmaker.features.media.ui.activtiy.editor_playlist.edit_playlist.EditPlaylistFragment
 import com.practicum.playlistmaker.features.player.ui.activity.AudioPlayerFragment
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 

@@ -1,8 +1,8 @@
-package com.practicum.playlistmaker.features.media.ui.viewModel.create_playlist
+package com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist
 
 import com.practicum.playlistmaker.features.media.domain.model.PlaylistModel
 
-fun PlaylistCreateUiModel.toDomain(): PlaylistModel{
+fun PlaylistEditorUiModel.toDomain(): PlaylistModel{
     return PlaylistModel(
         title = this.title,
         description = this.description.ifBlank { null },
@@ -10,8 +10,8 @@ fun PlaylistCreateUiModel.toDomain(): PlaylistModel{
     )
 }
 
-fun PlaylistModel.toCreateUiModel(): PlaylistCreateUiModel{
-    return PlaylistCreateUiModel(
+fun PlaylistModel.toCreateUiModel(): PlaylistEditorUiModel {
+    return PlaylistEditorUiModel(
         title = this.title,
         description = this.description ?: "",
         coverImagePath = this.uri,
