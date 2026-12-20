@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.practicum.playlistmaker.features.main.BottomNavigationOwner
-import com.practicum.playlistmaker.features.media.ui.activtiy.editor_playlist.PlaylistEditorScreen
+import com.practicum.playlistmaker.features.media.ui.activtiy.editor_playlist.PlaylistEditorHandler
 
 open class CreatePlaylistFragment: Fragment() {
     override fun onCreateView(
@@ -21,8 +21,7 @@ open class CreatePlaylistFragment: Fragment() {
         }
         return ComposeView(requireContext()).apply {
             setContent {
-                PlaylistEditorScreen(
-                    playlistId = null,
+                CreatePlaylistScreen(
                     onBackClick = onBackClick
                 )
             }

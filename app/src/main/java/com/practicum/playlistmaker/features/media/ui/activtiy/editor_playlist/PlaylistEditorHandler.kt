@@ -20,22 +20,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.EditPlaylistEvent
 import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.create_playlist.CreatePlaylistViewModel
-import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.edit_playlist.EditPlaylistViewModel
 import com.practicum.playlistmaker.ui.theme.AppTheme
-import org.koin.androidx.compose.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 @Composable
-fun PlaylistEditorScreen(
-    playlistId: Int?,
-    viewModel: CreatePlaylistViewModel = if (playlistId == null){
-        koinViewModel<CreatePlaylistViewModel>()
-    } else {
-        koinViewModel<EditPlaylistViewModel> { parametersOf(playlistId) }
-    },
-    onBackClick: () -> Unit
+fun PlaylistEditorHandler(
+    isEditMode: Boolean,
+    viewModel: CreatePlaylistViewModel,
+    onBackClick: () -> Unit,
+    onButtonConfirmClick: () -> Unit
 ){
-    val isEditMode = playlistId != null
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val pickMedia = rememberLauncherForActivityResult (ActivityResultContracts.PickVisualMedia()){ uri ->
             uri?.let {
@@ -93,7 +86,7 @@ fun PlaylistEditorScreen(
             buttonRes = if (isEditMode) R.string.edit_playlist_fragment_save_button else R.string.create,
             onBackClick = onBackClick,
             onHandleBackClick = onHandleBackClick,
-            onButtonConfirmClick = if (viewModel is EditPlaylistViewModel) viewModel::updatePlaylist else viewModel::createPlaylist,
+            onButtonConfirmClick = onButtonConfirmClick,
             onCoverImageClick = onCoverImageClick,
             onHideConfirmDialog = onHideConfirmDialog,
             showConfirmDialog = showConfirmDialog,
