@@ -18,7 +18,7 @@ fun TracksList(
         modifier = modifier,
         contentPadding = PaddingValues(top = LocalAppDimens.current.paddingStandard)
     ) {
-        items(models){ track ->
+        items(items = models, key = {track -> track.trackId }){ track ->
             SongItem(
                 trackModel = track
             )

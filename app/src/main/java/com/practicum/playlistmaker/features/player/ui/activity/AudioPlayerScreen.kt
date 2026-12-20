@@ -130,24 +130,22 @@ fun AudioPlayerScreen(
             }
         }
     }
-    AppTheme {
-        CompositionLocalProvider(LocalOnPlaylistClick provides bottomSheetViewModel::addTrackToPlaylist){
-            trackState?.let { trackState ->
-                AudioPlayerContent(
-                    trackState = trackState,
-                    playbackStateProvider = { playbackState.value },
-                    onAddInPlaylistClick = onAddNewPlaylistClick,
-                    onPlayerControlClick = viewModel::playerControl,
-                    onAddToFavourite = viewModel::onFavoriteClicked,
-                    bottomSheetContent = bottomSheetContent,
-                    bottomSheetState = sheetState,
-                    onHideBottomSheet = onHideBottomSheet,
-                    onBackClick = onBackClick,
-                    showBottomSheet = showBottomSheet,
-                    onShowBottomSheet = onShowBottomSheet,
-                    snackbarHostState = snackbarHostState
-                )
-            }
+    CompositionLocalProvider(LocalOnPlaylistClick provides bottomSheetViewModel::addTrackToPlaylist){
+        trackState?.let { trackState ->
+            AudioPlayerContent(
+                trackState = trackState,
+                playbackStateProvider = { playbackState.value },
+                onAddInPlaylistClick = onAddNewPlaylistClick,
+                onPlayerControlClick = viewModel::playerControl,
+                onAddToFavourite = viewModel::onFavoriteClicked,
+                bottomSheetContent = bottomSheetContent,
+                bottomSheetState = sheetState,
+                onHideBottomSheet = onHideBottomSheet,
+                onBackClick = onBackClick,
+                showBottomSheet = showBottomSheet,
+                onShowBottomSheet = onShowBottomSheet,
+                snackbarHostState = snackbarHostState
+            )
         }
     }
 }

@@ -39,16 +39,14 @@ fun MediaScreen(
             pagerState.animateScrollToPage(page)
         }
     }
-    AppTheme {
-        MediaScreenContent(
-            selectedTabIndex = selectedTabIndex,
-            pagerState = pagerState,
-            onTrackClick = onTrackClick,
-            onPlaylistClick = onPlaylistClick,
-            onCreatePlaylistClick = onCreatePlaylistClick,
-            onTabClick = onTabClick
-        )
-    }
+    MediaScreenContent(
+        selectedTabIndex = selectedTabIndex,
+        pagerState = pagerState,
+        onTrackClick = onTrackClick,
+        onPlaylistClick = onPlaylistClick,
+        onCreatePlaylistClick = onCreatePlaylistClick,
+        onTabClick = onTabClick
+    )
 }
 
 @Composable

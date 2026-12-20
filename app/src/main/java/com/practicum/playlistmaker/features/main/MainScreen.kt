@@ -37,7 +37,7 @@ fun MainScreen(
         }
     ) { paddingValues ->
         NavGraph(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding()),
             navController = navController,
             startDestination = BottomNavItem.Search.route
         )

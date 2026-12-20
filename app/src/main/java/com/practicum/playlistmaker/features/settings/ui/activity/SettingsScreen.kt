@@ -35,15 +35,13 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val isDarkTheme by viewModel.themeSwitcher.observeAsState(initial = false)
-    AppTheme {
-        SettingsContent(
-            isDarkTheme = isDarkTheme,
-            onThemeToggle = viewModel::switchTheme,
-            onShareClick = viewModel::shareApp,
-            onSupportClick = viewModel::openSupport,
-            onUserAgreementClick = viewModel::openTerms
-        )
-    }
+    SettingsContent(
+        isDarkTheme = isDarkTheme,
+        onThemeToggle = viewModel::switchTheme,
+        onShareClick = viewModel::shareApp,
+        onSupportClick = viewModel::openSupport,
+        onUserAgreementClick = viewModel::openTerms
+    )
 }
 
 @Composable

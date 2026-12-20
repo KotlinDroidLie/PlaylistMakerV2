@@ -33,9 +33,8 @@ fun AppBar(
                 )
             }
         },
-        navigationIcon = navigationIcon,
-        windowInsets = WindowInsets(0, 0, 0, 0),
-    )
+        navigationIcon = navigationIcon
+        )
 }
 
 @Composable

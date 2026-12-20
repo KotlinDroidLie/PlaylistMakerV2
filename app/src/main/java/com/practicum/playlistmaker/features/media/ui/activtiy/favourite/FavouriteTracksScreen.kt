@@ -31,10 +31,8 @@ fun FavouriteTracksScreen(
     onTrackClick: (TrackModel) -> Unit
 ) {
     val state by viewModel.state.observeAsState(initial = FavouriteTracksState.Empty)
-    AppTheme {
-        CompositionLocalProvider(LocalOnTrackClick provides onTrackClick) {
-            FavouriteTracksScreenContent(state)
-        }
+    CompositionLocalProvider(LocalOnTrackClick provides onTrackClick) {
+        FavouriteTracksScreenContent(state)
     }
 }
 

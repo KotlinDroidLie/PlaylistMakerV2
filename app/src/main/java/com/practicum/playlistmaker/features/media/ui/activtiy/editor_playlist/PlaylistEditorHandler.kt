@@ -21,6 +21,7 @@ import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.EditPlaylistEvent
 import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.create_playlist.CreatePlaylistViewModel
 import com.practicum.playlistmaker.ui.theme.AppTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlaylistEditorHandler(
@@ -76,25 +77,23 @@ fun PlaylistEditorHandler(
             }
         }
     }
-    AppTheme {
-        PlaylistEditorContent(
-            playlist = playlist,
-            snackBarHostState = snackBarHostState,
-            onTitleChange = viewModel::onTitleChanged,
-            onDescriptionChange = viewModel::onDescriptionChanged,
-            titleRes = if (isEditMode) R.string.edit_playlist_fragment_title else R.string.new_playlist,
-            buttonRes = if (isEditMode) R.string.edit_playlist_fragment_save_button else R.string.create,
-            onBackClick = onBackClick,
-            onHandleBackClick = onHandleBackClick,
-            onButtonConfirmClick = onButtonConfirmClick,
-            onCoverImageClick = onCoverImageClick,
-            onHideConfirmDialog = onHideConfirmDialog,
-            showConfirmDialog = showConfirmDialog,
-            confirmDialogTitleRes = R.string.create_playlist_confirm_dialog_title,
-            confirmDialogTextRes = R.string.create_playlist_confirm_dialog_message,
-            enableInput = enableInput
-        )
-    }
+    PlaylistEditorContent(
+        playlist = playlist,
+        snackBarHostState = snackBarHostState,
+        onTitleChange = viewModel::onTitleChanged,
+        onDescriptionChange = viewModel::onDescriptionChanged,
+        titleRes = if (isEditMode) R.string.edit_playlist_fragment_title else R.string.new_playlist,
+        buttonRes = if (isEditMode) R.string.edit_playlist_fragment_save_button else R.string.create,
+        onBackClick = onBackClick,
+        onHandleBackClick = onHandleBackClick,
+        onButtonConfirmClick = onButtonConfirmClick,
+        onCoverImageClick = onCoverImageClick,
+        onHideConfirmDialog = onHideConfirmDialog,
+        showConfirmDialog = showConfirmDialog,
+        confirmDialogTitleRes = R.string.create_playlist_confirm_dialog_title,
+        confirmDialogTextRes = R.string.create_playlist_confirm_dialog_message,
+        enableInput = enableInput
+    )
 }
 
 
@@ -116,8 +115,8 @@ private suspend fun handleEvent(
         }
         is EditPlaylistEvent.Success -> {
             val message = resource.getString(R.string.create_playlist_notification, event.title)
-            onBackClick()
             snackBarHostState.showSnackbar(message = message)
+            onBackClick()
         }
     }
 }

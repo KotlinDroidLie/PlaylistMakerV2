@@ -49,13 +49,11 @@ fun PlaylistsScreen(
     onCreatePlaylistClick: () -> Unit
 ){
     val state by viewModel.state.observeAsState(initial = PlaylistsState.Empty)
-    AppTheme {
-        CompositionLocalProvider(
-            LocalOnPlaylistClick provides onPlaylistClick,
-            LocalOnCreatePlaylistClick provides onCreatePlaylistClick
-        ) {
-            PlaylistsScreenContent(state)
-        }
+    CompositionLocalProvider(
+        LocalOnPlaylistClick provides onPlaylistClick,
+        LocalOnCreatePlaylistClick provides onCreatePlaylistClick
+    ) {
+        PlaylistsScreenContent(state)
     }
 }
 
@@ -119,7 +117,7 @@ private fun PlaylistGridList(
         horizontalArrangement = Arrangement.spacedBy(LocalAppDimens.current.paddingSmall),
         verticalArrangement = Arrangement.spacedBy(LocalAppDimens.current.paddingSmall)
     ) {
-        items(playlists){ model ->
+        items(items = playlists, key = {playlist -> playlist.id}){ model ->
             PlaylistItemGrid(model)
         }
     }

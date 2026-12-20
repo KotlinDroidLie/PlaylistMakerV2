@@ -1,6 +1,5 @@
 package com.practicum.playlistmaker.features.player.ui.activity
 
-import android.view.Surface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,7 +121,7 @@ private fun PlaylistList(
         modifier = modifier,
         contentPadding = PaddingValues(top = LocalAppDimens.current.paddingSmall)
     ) {
-        items(models){ playlist ->
+        items(items = models, key = {playlist -> playlist.id}){ playlist ->
             PlaylistItem(playlist)
         }
     }

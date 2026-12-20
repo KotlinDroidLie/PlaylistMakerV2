@@ -59,19 +59,17 @@ fun SearchScreen(
             onTrackClick(track)
         }
     }
-    AppTheme {
-        CompositionLocalProvider(LocalOnTrackClick provides handleTrackClick) {
-            SearchScreenContent(
-                state = state,
-                queryProvider = { query.value },
-                onFocusChange = viewModel::onFocusChanged,
-                onQueryChanged = viewModel::onQueryChanged,
-                onClearQueryClick = viewModel::clearQuery,
-                onErrorClick = viewModel::retryErrorSearch,
-                onHistoryClearClick = viewModel::clearHistory,
-                onHistoryTrackClick = onTrackClick
-            )
-        }
+    CompositionLocalProvider(LocalOnTrackClick provides handleTrackClick) {
+        SearchScreenContent(
+            state = state,
+            queryProvider = { query.value },
+            onFocusChange = viewModel::onFocusChanged,
+            onQueryChanged = viewModel::onQueryChanged,
+            onClearQueryClick = viewModel::clearQuery,
+            onErrorClick = viewModel::retryErrorSearch,
+            onHistoryClearClick = viewModel::clearHistory,
+            onHistoryTrackClick = onTrackClick
+        )
     }
 }
 

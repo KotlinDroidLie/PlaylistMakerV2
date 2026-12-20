@@ -143,29 +143,27 @@ fun PlaylistDetailScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
-    AppTheme {
-        CompositionLocalProvider(LocalOnTrackClick provides onTrackClick, LocalOnTrackLongClick provides onShowDeleteTrackDialog) {
-            PlaylistDetailContent(
-                playlistUiModel = playlistUiModel,
-                tracks = tracks,
-                onBackClick = onBackClick,
-                scaffoldSheetState = scaffoldState,
-                onShareClick = playlistViewModel::sharePlaylist,
-                onShowBottomSheetMenu = onShowBottomSheetMenuChanged,
-                showBottomSheetMenu = showBottomSheetMenu,
-                onHideBottomSheetMenu = onHideBottomSheetMenu,
-                snackBarHostState = snackbarHostState,
-                onEditClick = onEditClick,
-                onShowDeletePlaylistDialog = onShowDeletePlaylistDialog,
-                sheetState = sheetState,
-                showDeletePlaylistDialog = showDeletePlaylistDialog,
-                onDeletePlaylistClick = playlistViewModel::deletePlaylist,
-                onHideDeletePlaylistDialog = onHideDeletePlaylistDialog,
-                onHideDeleteTrackDialog = onHideDeleteTrackDialog,
-                trackIdToDelete = trackIdToDelete,
-                onDeleteTrackClick = playlistViewModel::removeTrack
-            )
-        }
+    CompositionLocalProvider(LocalOnTrackClick provides onTrackClick, LocalOnTrackLongClick provides onShowDeleteTrackDialog) {
+        PlaylistDetailContent(
+            playlistUiModel = playlistUiModel,
+            tracks = tracks,
+            onBackClick = onBackClick,
+            scaffoldSheetState = scaffoldState,
+            onShareClick = playlistViewModel::sharePlaylist,
+            onShowBottomSheetMenu = onShowBottomSheetMenuChanged,
+            showBottomSheetMenu = showBottomSheetMenu,
+            onHideBottomSheetMenu = onHideBottomSheetMenu,
+            snackBarHostState = snackbarHostState,
+            onEditClick = onEditClick,
+            onShowDeletePlaylistDialog = onShowDeletePlaylistDialog,
+            sheetState = sheetState,
+            showDeletePlaylistDialog = showDeletePlaylistDialog,
+            onDeletePlaylistClick = playlistViewModel::deletePlaylist,
+            onHideDeletePlaylistDialog = onHideDeletePlaylistDialog,
+            onHideDeleteTrackDialog = onHideDeleteTrackDialog,
+            trackIdToDelete = trackIdToDelete,
+            onDeleteTrackClick = playlistViewModel::removeTrack
+        )
     }
 }
 
