@@ -22,16 +22,20 @@ loggingInterceptor = "4.12.0"
 material = "1.13.0"
 activity = "1.11.0"
 constraintlayout = "2.2.1"
+navigationCompose = "2.9.6"
 navigationFragmentKtx = "2.9.8"
+navigationTesting = "2.9.6"
 navigationUiKtx = "2.9.8"
 retrofit = "2.9.0"
 viewpager2 = "1.1.0"
 roomRuntimeVersion = "2.7.1"
 activityCompose = "1.13.0"
-composeBom = "2026.02.01"
+composeBom = "2026.04.01"
 
 
 [libraries]
+androidx-navigation-testing = { module = "androidx.navigation:navigation-testing", version.ref = "navigationTesting" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntimeVersion" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntimeVersion" }
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activityKtx" }

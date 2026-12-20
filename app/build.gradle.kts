@@ -45,6 +45,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.navigation.compose)
+    androidTestImplementation(libs.androidx.navigation.testing)
     implementation(libs.compose)
     implementation(libs.koin.androidx.compose)
     implementation(libs.androidx.compose.runtime.livedata)
