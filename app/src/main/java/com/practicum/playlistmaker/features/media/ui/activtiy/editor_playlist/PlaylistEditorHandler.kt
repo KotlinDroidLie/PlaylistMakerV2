@@ -19,10 +19,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.EditPlaylistEvent
+import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.PlaylistEditorUiModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.create_playlist.CreatePlaylistViewModel
-import com.practicum.playlistmaker.ui.theme.AppTheme
-import kotlinx.coroutines.launch
 
+private fun PlaylistEditorUiModel.hasData(): Boolean{
+    return title.isNotBlank() || description.isNotBlank() || !coverImagePath.isNullOrBlank()
+}
 @Composable
 fun PlaylistEditorHandler(
     isEditMode: Boolean,
@@ -52,7 +54,7 @@ fun PlaylistEditorHandler(
         showConfirmDialog = false
     }
     val onHandleBackClick = {
-        if(!isEditMode && playlist.isButtonEnable){
+        if(!isEditMode && playlist.hasData()){
             onShowConfirmDialog()
         } else{
             onBackClick()

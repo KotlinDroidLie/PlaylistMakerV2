@@ -133,7 +133,7 @@ class SearchViewModel(
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             delay(SEARCH_DELAY.milliseconds)
-            if (lastSearchText.isNotEmpty()) {
+            if (lastSearchText.isNotBlank()) {
                 executeSearch(lastSearchText)
             }
         }
