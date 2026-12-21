@@ -1,6 +1,5 @@
 package com.practicum.playlistmaker.ui.components
 
-import android.R.attr.onClick
 import android.os.SystemClock
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,14 +27,12 @@ import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
 import java.util.Locale
-val LocalOnTrackClick = staticCompositionLocalOf<(TrackModel) -> Unit>{ { } }
-val LocalOnTrackLongClick = staticCompositionLocalOf<(TrackModel) -> Unit?> { { null } }
 @Composable
 fun SongItem(
-    trackModel: TrackModel
+    trackModel: TrackModel,
+    onClick: (TrackModel) -> Unit,
+    onLongClick: ((TrackModel) -> Unit)? = null
 ){
-    val onTrackClick = LocalOnTrackClick.current
-    val onTrackLongClick = LocalOnTrackLongClick.current
     val formattedDuration = remember(trackModel.trackDuration) {
         val totalSeconds = trackModel.trackDuration / 1000
         String.format(Locale.getDefault(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
@@ -47,8 +43,8 @@ fun SongItem(
             .height(LocalAppDimens.current.heightItem)
             .clip(MaterialTheme.shapes.medium)
             .clickDebounce(
-                onItemClick = {onTrackClick(trackModel)},
-                onLongClick = {onTrackLongClick(trackModel)}
+                onItemClick = { onClick(trackModel) },
+                onLongClick = { onLongClick?.invoke(trackModel) }
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {

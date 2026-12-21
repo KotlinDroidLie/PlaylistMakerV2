@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.ui.theme.LocalAppDimens
 import com.practicum.playlistmaker.ui.theme.LocalAppTypography
@@ -44,9 +45,12 @@ fun NavigationIcon(
     Icon(
         modifier = Modifier
             .padding(horizontal = LocalAppDimens.current.paddingStandard)
-            .clickable(onClick = onBackClick),
+            .clickable(
+                role = Role.Button,
+                onClick = onBackClick
+            ),
         painter = painterResource(R.drawable.ic_arrow_back_16),
-        contentDescription = null,
+        contentDescription = stringResource(R.string.back),
         tint = Color.Unspecified
     )
 }

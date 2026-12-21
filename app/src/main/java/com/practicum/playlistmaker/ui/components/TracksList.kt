@@ -13,6 +13,8 @@ import java.util.Date
 fun TracksList(
     modifier: Modifier = Modifier,
     models: List<TrackModel>,
+    onTrackClick: (TrackModel) -> Unit,
+    onLongTrackClick: ((TrackModel) -> Unit)? = null
 ) {
     LazyColumn(
         modifier = modifier,
@@ -20,7 +22,9 @@ fun TracksList(
     ) {
         items(items = models, key = {track -> track.trackId }){ track ->
             SongItem(
-                trackModel = track
+                trackModel = track,
+                onClick = onTrackClick,
+                onLongClick = onLongTrackClick
             )
         }
     }

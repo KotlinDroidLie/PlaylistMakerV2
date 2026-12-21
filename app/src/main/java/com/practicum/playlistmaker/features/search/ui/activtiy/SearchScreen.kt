@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -16,8 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -28,14 +25,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.features.search.ui.view_model.SearchState
 import com.practicum.playlistmaker.features.search.ui.view_model.SearchViewModel
 import com.practicum.playlistmaker.ui.components.AppBar
-import com.practicum.playlistmaker.ui.components.LocalOnTrackClick
 import com.practicum.playlistmaker.ui.components.MediaIsEmptyMessage
 import com.practicum.playlistmaker.ui.components.TracksList
 import com.practicum.playlistmaker.ui.components.previewTrackLong
@@ -59,18 +54,17 @@ fun SearchScreen(
             onTrackClick(track)
         }
     }
-    CompositionLocalProvider(LocalOnTrackClick provides handleTrackClick) {
-        SearchScreenContent(
-            state = state,
-            queryProvider = { query.value },
-            onFocusChange = viewModel::onFocusChanged,
-            onQueryChanged = viewModel::onQueryChanged,
-            onClearQueryClick = viewModel::clearQuery,
-            onErrorClick = viewModel::retryErrorSearch,
-            onHistoryClearClick = viewModel::clearHistory,
-            onHistoryTrackClick = onTrackClick
-        )
-    }
+    SearchScreenContent(
+        state = state,
+        queryProvider = { query.value },
+        onFocusChange = viewModel::onFocusChanged,
+        onQueryChanged = viewModel::onQueryChanged,
+        onClearQueryClick = viewModel::clearQuery,
+        onErrorClick = viewModel::retryErrorSearch,
+        onHistoryClearClick = viewModel::clearHistory,
+        onHistoryTrackClick = onTrackClick,
+        onTrackClick = handleTrackClick
+    )
 }
 
 @Composable
@@ -82,7 +76,8 @@ private fun SearchScreenContent(
     onClearQueryClick: () -> Unit,
     onErrorClick: () -> Unit,
     onHistoryClearClick: () -> Unit,
-    onHistoryTrackClick: (TrackModel) -> Unit
+    onHistoryTrackClick: (TrackModel) -> Unit,
+    onTrackClick: (TrackModel) -> Unit
 ){
     Scaffold(
         topBar = { AppBar(R.string.text_search) },
@@ -121,13 +116,13 @@ private fun SearchScreenContent(
                     )
                 }
                 is SearchState.HistoryResult ->{
-                    CompositionLocalProvider(LocalOnTrackClick provides onHistoryTrackClick) {
-                        SearchHistory(
-                            modifier = Modifier.padding(top = LocalAppDimens.current.paddingXLarge),
-                            models = state.tracks,
-                            onHistoryClearClick = onHistoryClearClick
-                        )
-                    }
+                    SearchHistory(
+                        modifier = Modifier.padding(top = LocalAppDimens.current.paddingXLarge),
+                        models = state.tracks,
+                        onHistoryClearClick = onHistoryClearClick,
+                        onHistoryTrackClick = onHistoryTrackClick
+                    )
+
                 }
                 SearchState.Loading -> {
                     LoadingIndicator(
@@ -139,7 +134,8 @@ private fun SearchScreenContent(
                 is SearchState.SearchResult ->{
                     TracksList(
                         modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingMedium),
-                        models = state.tracks
+                        models = state.tracks,
+                        onTrackClick = onTrackClick,
                     )
                 }
                 SearchState.Default -> Unit
@@ -152,6 +148,7 @@ private fun SearchHistory(
     modifier: Modifier = Modifier,
     models: List<TrackModel>,
     onHistoryClearClick: () -> Unit,
+    onHistoryTrackClick: (TrackModel) -> Unit
 ){
     Column(
         modifier = modifier.fillMaxSize(),
@@ -167,7 +164,8 @@ private fun SearchHistory(
                 .weight(1f, fill = false)
                 .padding(horizontal = LocalAppDimens.current.paddingStandard)
                 .padding(top = LocalAppDimens.current.paddingSmall),
-            models = models
+            models = models,
+            onTrackClick = onHistoryTrackClick
         )
         Button(
             modifier = Modifier.padding(vertical = LocalAppDimens.current.paddingLarge),
@@ -314,7 +312,8 @@ private fun PreviewSearchDefault() {
             onClearQueryClick = {},
             onErrorClick = {},
             onHistoryClearClick = {},
-            onHistoryTrackClick = {}
+            onHistoryTrackClick = { },
+            onTrackClick = {  },
         )
     }
 }
@@ -331,7 +330,8 @@ private fun PreviewSearchLoading() {
             onClearQueryClick = {},
             onErrorClick = {},
             onHistoryClearClick = {},
-            onHistoryTrackClick = {}
+            onHistoryTrackClick = { },
+            onTrackClick = {  },
         )
     }
 }
@@ -348,7 +348,8 @@ private fun PreviewSearchResult() {
             onClearQueryClick = {},
             onErrorClick = {},
             onHistoryClearClick = {},
-            onHistoryTrackClick = {}
+            onHistoryTrackClick = { },
+            onTrackClick = {  },
         )
     }
 }
@@ -365,7 +366,8 @@ private fun PreviewSearchHistory() {
             onClearQueryClick = {},
             onErrorClick = {},
             onHistoryClearClick = {},
-            onHistoryTrackClick = {}
+            onHistoryTrackClick = { },
+            onTrackClick = {  },
         )
     }
 }
@@ -376,13 +378,14 @@ private fun PreviewSearchEmpty() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.Empty(R.string.nothing_found),
-            queryProvider = {"Abcdefg"},
+            queryProvider = { "Abcdefg" },
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
             onErrorClick = {},
             onHistoryClearClick = {},
-            onHistoryTrackClick = {}
+            onHistoryTrackClick = { },
+            onTrackClick = { },
         )
     }
 }
@@ -393,13 +396,14 @@ private fun PreviewSearchError() {
     AppTheme {
         SearchScreenContent(
             state = SearchState.Error(R.string.connection_problems),
-            queryProvider = {"Nirvana"},
+            queryProvider = { "Nirvana" },
             onQueryChanged = {},
             onFocusChange = {},
             onClearQueryClick = {},
             onErrorClick = {},
             onHistoryClearClick = {},
-            onHistoryTrackClick = {}
+            onHistoryTrackClick = { },
+            onTrackClick = {  },
         )
     }
 }

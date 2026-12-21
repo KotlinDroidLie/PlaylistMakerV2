@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -15,7 +14,6 @@ import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.features.media.ui.viewModel.favourite.FavouriteTracksState
 import com.practicum.playlistmaker.features.media.ui.viewModel.favourite.FavouriteTracksViewModel
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
-import com.practicum.playlistmaker.ui.components.LocalOnTrackClick
 import com.practicum.playlistmaker.ui.components.MediaIsEmptyMessage
 import com.practicum.playlistmaker.ui.components.TracksList
 import com.practicum.playlistmaker.ui.components.previewTrackLong
@@ -31,14 +29,16 @@ fun FavouriteTracksScreen(
     onTrackClick: (TrackModel) -> Unit
 ) {
     val state by viewModel.state.observeAsState(initial = FavouriteTracksState.Empty)
-    CompositionLocalProvider(LocalOnTrackClick provides onTrackClick) {
-        FavouriteTracksScreenContent(state)
-    }
+    FavouriteTracksScreenContent(
+        state = state,
+        onTrackClick = onTrackClick
+    )
 }
 
 @Composable
 private fun FavouriteTracksScreenContent(
     state: FavouriteTracksState,
+    onTrackClick: (TrackModel) -> Unit
 ){
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -48,12 +48,15 @@ private fun FavouriteTracksScreenContent(
             is FavouriteTracksState.Content -> {
                 TracksList(
                     modifier = Modifier.padding(horizontal = LocalAppDimens.current.paddingMedium),
-                    models = state.favouriteTracks
+                    models = state.favouriteTracks,
+                    onTrackClick = onTrackClick
                 )
             }
             FavouriteTracksState.Empty -> {
                 MediaIsEmptyMessage(
-                    modifier = Modifier.wrapContentSize(align = Alignment.TopCenter).padding(top = LocalAppDimens.current.statusMediaMarginTop),
+                    modifier = Modifier
+                        .wrapContentSize(align = Alignment.TopCenter)
+                        .padding(top = LocalAppDimens.current.statusMediaMarginTop),
                     textRes = R.string.media_is_empty
                 )
             }
@@ -65,7 +68,10 @@ private fun FavouriteTracksScreenContent(
 @Composable
 private fun PreviewFavouriteTracksScreenEmpty(){
     AppTheme {
-        FavouriteTracksScreenContent(FavouriteTracksState.Empty)
+        FavouriteTracksScreenContent(
+            state = FavouriteTracksState.Empty,
+            onTrackClick = {  }
+        )
     }
 }
 
@@ -73,11 +79,14 @@ private fun PreviewFavouriteTracksScreenEmpty(){
 @Composable
 private fun PreviewFavouriteTracksScreenContent(){
     AppTheme {
-        FavouriteTracksScreenContent(FavouriteTracksState.Content(
-            favouriteTracks = listOf(
-                previewTrackLong,
-                previewTrackShort
-            )
-        ))
+        FavouriteTracksScreenContent(
+            FavouriteTracksState.Content(
+                favouriteTracks = listOf(
+                    previewTrackLong,
+                    previewTrackShort
+                )
+            ),
+            onTrackClick = {  }
+        )
     }
 }

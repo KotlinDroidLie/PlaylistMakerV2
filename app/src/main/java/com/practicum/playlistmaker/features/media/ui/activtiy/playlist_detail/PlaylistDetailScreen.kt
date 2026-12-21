@@ -58,8 +58,6 @@ import com.practicum.playlistmaker.features.media.ui.viewModel.playlist_detail.P
 import com.practicum.playlistmaker.features.search.domain.model.TrackModel
 import com.practicum.playlistmaker.ui.components.AppBar
 import com.practicum.playlistmaker.ui.components.AppCoverImage
-import com.practicum.playlistmaker.ui.components.LocalOnTrackClick
-import com.practicum.playlistmaker.ui.components.LocalOnTrackLongClick
 import com.practicum.playlistmaker.ui.components.NavigationIcon
 import com.practicum.playlistmaker.ui.components.TracksList
 import com.practicum.playlistmaker.ui.components.previewTrackShort
@@ -143,28 +141,28 @@ fun PlaylistDetailScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
-    CompositionLocalProvider(LocalOnTrackClick provides onTrackClick, LocalOnTrackLongClick provides onShowDeleteTrackDialog) {
-        PlaylistDetailContent(
-            playlistUiModel = playlistUiModel,
-            tracks = tracks,
-            onBackClick = onBackClick,
-            scaffoldSheetState = scaffoldState,
-            onShareClick = playlistViewModel::sharePlaylist,
-            onShowBottomSheetMenu = onShowBottomSheetMenuChanged,
-            showBottomSheetMenu = showBottomSheetMenu,
-            onHideBottomSheetMenu = onHideBottomSheetMenu,
-            snackBarHostState = snackbarHostState,
-            onEditClick = onEditClick,
-            onShowDeletePlaylistDialog = onShowDeletePlaylistDialog,
-            sheetState = sheetState,
-            showDeletePlaylistDialog = showDeletePlaylistDialog,
-            onDeletePlaylistClick = playlistViewModel::deletePlaylist,
-            onHideDeletePlaylistDialog = onHideDeletePlaylistDialog,
-            onHideDeleteTrackDialog = onHideDeleteTrackDialog,
-            trackIdToDelete = trackIdToDelete,
-            onDeleteTrackClick = playlistViewModel::removeTrack
-        )
-    }
+    PlaylistDetailContent(
+        playlistUiModel = playlistUiModel,
+        tracks = tracks,
+        onBackClick = onBackClick,
+        scaffoldSheetState = scaffoldState,
+        onShareClick = playlistViewModel::sharePlaylist,
+        onShowBottomSheetMenu = onShowBottomSheetMenuChanged,
+        showBottomSheetMenu = showBottomSheetMenu,
+        onHideBottomSheetMenu = onHideBottomSheetMenu,
+        snackBarHostState = snackbarHostState,
+        onEditClick = onEditClick,
+        onShowDeletePlaylistDialog = onShowDeletePlaylistDialog,
+        sheetState = sheetState,
+        showDeletePlaylistDialog = showDeletePlaylistDialog,
+        onDeletePlaylistClick = playlistViewModel::deletePlaylist,
+        onHideDeletePlaylistDialog = onHideDeletePlaylistDialog,
+        onHideDeleteTrackDialog = onHideDeleteTrackDialog,
+        trackIdToDelete = trackIdToDelete,
+        onDeleteTrackClick = playlistViewModel::removeTrack,
+        onTrackClick = onTrackClick,
+        onLongTrackClick = onShowDeleteTrackDialog,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -187,7 +185,9 @@ fun PlaylistDetailContent(
     onHideDeletePlaylistDialog: () -> Unit,
     onHideDeleteTrackDialog: () -> Unit,
     trackIdToDelete: Int?,
-    onDeleteTrackClick: (Int) -> Unit
+    onDeleteTrackClick: (Int) -> Unit,
+    onTrackClick: (TrackModel) -> Unit,
+    onLongTrackClick: (TrackModel) -> Unit
     ){
     val currentColors = MaterialTheme.colorScheme
     val invertedColorScheme = currentColors.copy(
@@ -224,7 +224,9 @@ fun PlaylistDetailContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
-                            models = tracks
+                            models = tracks,
+                            onClick = onTrackClick,
+                            onLongClick = onLongTrackClick
                         )
                     }
                 }
@@ -350,11 +352,15 @@ fun PlaylistDetailContent(
 @Composable
 private fun PlaylistDetailSheetContent(
     modifier: Modifier = Modifier,
-    models: List<TrackModel>
+    models: List<TrackModel>,
+    onClick: (TrackModel) -> Unit,
+    onLongClick: (TrackModel) -> Unit
 ){
     TracksList(
         modifier = modifier.padding(horizontal = LocalAppDimens.current.paddingMedium),
-        models = models
+        models = models,
+        onTrackClick = onClick,
+        onLongTrackClick = onLongClick
     )
 }
 @Composable
@@ -484,7 +490,9 @@ fun PreviewPlaylistDetailContent(){
             onHideDeletePlaylistDialog = {},
             onHideDeleteTrackDialog = { },
             trackIdToDelete = null,
-            onDeleteTrackClick = { }
+            onDeleteTrackClick = { },
+            onTrackClick = { },
+            onLongTrackClick = {}
         )
     }
 }
