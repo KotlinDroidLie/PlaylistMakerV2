@@ -1,7 +1,5 @@
 package com.practicum.playlistmaker.features.search.ui.view_model
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.practicum.playlistmaker.R
@@ -12,22 +10,30 @@ import com.practicum.playlistmaker.features.search.domain.api.usecase.ISearchTra
 import com.practicum.playlistmaker.features.search.domain.api.usecase.SearchResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class SearchViewModel(
     private val historyUseCase: IHistoryUseCase,
     private val searchTracksUseCase: ISearchTracksUseCase,
     private val favouriteInteractor: IFavouriteInteractor
 ) : ViewModel() {
-
-    private val _historyTracks = MutableLiveData<List<TrackModel>>()
-    val historyTracks: LiveData<List<TrackModel>> = _historyTracks
-    private val _state = MutableLiveData<SearchState>()
-    val state: LiveData<SearchState> = _state
+    private val _query = MutableStateFlow<String>("")
+    val query: StateFlow<String> = _query
+    private val _isFocus = MutableStateFlow<Boolean>(false)
+    private val isFocus: StateFlow<Boolean> = _isFocus
+    private val historyTracks = MutableStateFlow<List<TrackModel>>(emptyList())
+    private val _state = MutableStateFlow<SearchState>(SearchState.Default)
+    val state: StateFlow<SearchState> = _state
 
     init {
+        observeSearchQuery()
         refreshHistory()
         observeFavouriteChanges()
+        observeHistoryState()
     }
     private var lastSearchText: String = ""
     private var lastErrorSearch: String? = null
@@ -36,18 +42,41 @@ class SearchViewModel(
         historyUseCase.saveToHistory(track)
         refreshHistory()
     }
-
     fun clearHistory() {
         historyUseCase.clearHistory()
         refreshHistory()
     }
-
-    fun resetToDefault(){
-        renderState(SearchState.Default)
+    fun onFocusChanged(newFocus: Boolean){
+        _isFocus.value = newFocus
     }
-
-    fun displayHistory(){
-        renderState(SearchState.HistoryResult)
+    fun onQueryChanged(newQuery: String){
+        _query.value = newQuery
+    }
+    fun clearQuery(){
+        _query.value = ""
+    }
+    private fun observeSearchQuery(){
+        viewModelScope.launch {
+            query.collect { query ->
+                searchDebounce(query)
+            }
+        }
+    }
+    private fun observeHistoryState() {
+        viewModelScope.launch {
+            combine(isFocus, query, historyTracks) { hasFocus, currentQuery, history ->
+                Triple(hasFocus, currentQuery, history)
+            }.collect { (hasFocus, currentQuery, history) ->
+                if (currentQuery.isEmpty()) {
+                    searchJob?.cancel()
+                    if (hasFocus && history.isNotEmpty()) {
+                        renderState(SearchState.HistoryResult(history))
+                    } else {
+                        renderState(SearchState.Default)
+                    }
+                }
+            }
+        }
     }
 
     private fun observeFavouriteChanges() {
@@ -72,12 +101,10 @@ class SearchViewModel(
         renderState(state)
     }
 
-    private fun executeSearch(searchText: String) {
+    private suspend fun executeSearch(searchText: String) {
         renderState(SearchState.Loading)
-        viewModelScope.launch {
-            searchTracksUseCase.searchTracks(searchText).collect { result: SearchResult ->
-                processResult(result, searchText)
-            }
+        searchTracksUseCase.searchTracks(searchText).collect { result: SearchResult ->
+            processResult(result, searchText)
         }
     }
 
@@ -98,15 +125,15 @@ class SearchViewModel(
         }
     }
 
-    fun searchDebounce(text: String) {
+    private fun searchDebounce(text: String) {
         if (lastSearchText == text) {
             return
         }
         lastSearchText = text
+        searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            searchJob?.cancel()
-            delay(SEARCH_DELAY)
-            if (lastSearchText.isNotEmpty()) {
+            delay(SEARCH_DELAY.milliseconds)
+            if (lastSearchText.isNotBlank()) {
                 executeSearch(lastSearchText)
             }
         }
@@ -137,11 +164,7 @@ class SearchViewModel(
     }
 
     private fun renderHistoryTracks(history: List<TrackModel>){
-        _historyTracks.postValue(history)
-    }
-
-    override fun onCleared() {
-        super.onCleared()
+        historyTracks.value = history
     }
 
     companion object {

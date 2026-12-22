@@ -14,10 +14,9 @@ import com.practicum.playlistmaker.features.media.domain.api.IGetPlaylistTracksU
 import com.practicum.playlistmaker.features.media.domain.api.IGetPlaylistsUseCase
 import com.practicum.playlistmaker.features.media.domain.api.IRemoveTrackUseCase
 import com.practicum.playlistmaker.features.media.domain.api.IUpdatePlaylistUseCase
-import com.practicum.playlistmaker.features.media.ui.viewModel.create_playlist.CreatePlaylistViewModel
-import com.practicum.playlistmaker.features.media.ui.viewModel.edit_playlist.EditPlaylistViewModel
+import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.create_playlist.CreatePlaylistViewModel
+import com.practicum.playlistmaker.features.media.ui.viewModel.editor_playlist.edit_playlist.EditPlaylistViewModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.favourite.FavouriteTracksViewModel
-import com.practicum.playlistmaker.features.media.ui.viewModel.playlist_detail.PlaylistDetailMenuViewModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.playlist_detail.PlaylistDetailViewModel
 import com.practicum.playlistmaker.features.media.ui.viewModel.playlists.PlaylistViewModel
 import com.practicum.playlistmaker.features.player.domain.api.IFormatTrackUseCase
@@ -101,15 +100,8 @@ val viewModelModule = module{
             getPlaylistTracks = get<IGetPlaylistTracksUseCase>(),
             formatPlaylistUseCase = get<IFormatPlaylistUseCase>(),
             sharingInteractor = get<ISharingInteractor>(),
-            playlistId = playlistId
-        )
-    }
-
-    viewModel { (playlistId: Int) ->
-        PlaylistDetailMenuViewModel(
-            getPlaylistByIdUseCase = get<IGetPlaylistByIdUseCase>(),
-            deletePlaylistUseCase = get<IDeletePlaylistUseCase>(),
-            playlistId = playlistId
+            playlistId = playlistId,
+            deletePlaylistUseCase = get<IDeletePlaylistUseCase>()
         )
     }
 

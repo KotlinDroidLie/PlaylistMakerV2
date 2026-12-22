@@ -1,9 +1,11 @@
 package com.practicum.playlistmaker.features.search.domain.model
 
 import android.os.Parcelable
+import androidx.compose.runtime.Immutable
 import kotlinx.parcelize.Parcelize
 import java.util.Date
 
+@Immutable
 @Parcelize
 data class TrackModel(
     val trackId: Int,
